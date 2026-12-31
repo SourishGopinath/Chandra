@@ -4,15 +4,16 @@
  * Run once on a new Sheet   : setupSheet
  * Run by hand or by trigger : runAutomatedChecks, scanDriveInbox, importHolidaysFromGmail,
  *                             reconcilePayslips, buildYearlyCalendar, healthCheck
- * Called by the web page    : getTrackerData, saveDays, changeHoliday, setShutdownEarned
+ * Called by the web page    : getTrackerData, saveDays, changeHoliday, setShutdownEarned,
+ *                             saveLeavePolicy
  */
 const CONFIG = {
   YEAR: 2027,
   SPREADSHEET_ID: "", // Leave empty if this script is bound to the Sheet
   HOLIDAY_LABEL: "HolidayCalendar",
   PAYSLIP_LABEL: "Payslip",
-  LEAVE_CODES: ["EL", "SL", "CL"],              // compared against the payslip
-  USER_CODES: ["P", "WFH", "EL", "SL", "CL", "CO"], // codes you can log yourself
+  LEAVE_CODES: ["EL", "SL", "CL", "OL"],                  // compared against the payslip
+  USER_CODES: ["P", "WFH", "EL", "SL", "CL", "OL", "CO"], // codes you can log yourself
   DEFAULT_SHUTDOWN_EARNED: 6,
   MAX_NOTE_LENGTH: 200,
   MONTH_NAMES: [
@@ -47,11 +48,20 @@ const CELL_STYLES = {
   "EL":  ["#dcfce7", "#166534"],
   "CL":  ["#f3e8ff", "#6b21a8"],
   "SL":  ["#f3e8ff", "#6b21a8"],
+  "OL":  ["#ccfbf1", "#115e59"],
   "CO":  ["#e0f2fe", "#075985"],
   "P":   ["#f0fdf4", "#166534"],
   "—":   ["#e5e7eb", "#9ca3af"]
 };
 const DEFAULT_STYLE = ["#ffffff", "#111827"];
+const POLICY_DEFAULTS = {
+  WFH: "Work From Home",
+  EL:  "Annual Leave",
+  SL:  "Sick Leave",
+  CL:  "Casual Leave",
+  OL:  "Other Leave"
+};
+const POLICY_CODES = ["WFH", "EL", "SL", "CL", "OL"];
 
 
 /* ------------------------------------------------------------------ *
@@ -195,11 +205,92 @@ function changeHoliday(req) {
 /** Sets how many shutdown days you earned. Days used are counted from the calendar. */
 function setShutdownEarned(earned) {
   const value = Number(earned);
-  if (!Number.isFinite(value) || value < 0 || value > 31) {
-    throw new Error("Shutdown days earned must be between 0 and 31.");
+  if (!Number.isFinite(value) || value < 0 || value > 366) {
+    throw new Error("Shutdown days earned must be between 0 and 366.");
   }
   return withLock_(() => {
     props_().setProperty("SHUTDOWN_CO_EARNED", String(value));
+    return buildPayload_(loadContext_());
+  });
+}
+
+/**
+ * Updates company leave policy allowances (carry forward + yearly grant) on the Dashboard tab
+ * and optionally updates shutdown comp-off days earned.
+ *
+ * @param {{policies: {code: string, carry?: number, grant?: number, label?: string}[], shutdownEarned?: number}} req
+ */
+function saveLeavePolicy(req) {
+  const list = req && Array.isArray(req.policies) ? req.policies : [];
+  if (!list.length && (req === null || req === undefined || req.shutdownEarned === undefined)) {
+    throw new Error("No policy changes provided.");
+  }
+
+  const parsedPolicies = list.map(item => {
+    const code = String((item && item.code) || "").trim().toUpperCase();
+    if (!POLICY_CODES.includes(code)) throw new Error(`Unsupported policy code "${code}".`);
+    const carry = Number(item.carry === "" || item.carry === undefined || item.carry === null ? 0 : item.carry);
+    const grant = Number(item.grant === "" || item.grant === undefined || item.grant === null ? 0 : item.grant);
+    if (!Number.isFinite(carry) || carry < 0 || carry > 366) {
+      throw new Error(`Carry forward for ${POLICY_DEFAULTS[code]} must be between 0 and 366.`);
+    }
+    if (!Number.isFinite(grant) || grant < 0 || grant > 366) {
+      throw new Error(`Company policy grant for ${POLICY_DEFAULTS[code]} must be between 0 and 366.`);
+    }
+    const rawLabel = item.label === undefined || item.label === null ? "" : String(item.label).replace(/\s+/g, " ").trim().slice(0, 40);
+    return {
+      code,
+      carry: Math.round(carry * 10) / 10,
+      grant: Math.round(grant * 10) / 10,
+      label: code === "OL" ? (rawLabel || POLICY_DEFAULTS.OL) : (rawLabel || "")
+    };
+  });
+
+  let shutdownEarned = null;
+  if (req && req.shutdownEarned !== undefined && req.shutdownEarned !== null && req.shutdownEarned !== "") {
+    shutdownEarned = Number(req.shutdownEarned);
+    if (!Number.isFinite(shutdownEarned) || shutdownEarned < 0 || shutdownEarned > 366) {
+      throw new Error("Shutdown days earned must be between 0 and 366.");
+    }
+    shutdownEarned = Math.round(shutdownEarned * 10) / 10;
+  }
+
+  return withLock_(() => {
+    const ss = getSpreadsheet_();
+    const dash = requireSheet_(ss, TAB.DASHBOARD);
+    const rows = dash.getDataRange().getValues();
+    const rowByCode = {};
+    rows.slice(1).forEach((row, i) => {
+      const code = String(row[1] || "").trim().toUpperCase();
+      if (code) rowByCode[code] = i + 2;
+    });
+
+    parsedPolicies.forEach(p => {
+      const r = rowByCode[p.code];
+      if (r) {
+        if (p.label) dash.getRange(r, 1).setValue(p.label);
+        dash.getRange(r, 3, 1, 3).setValues([[p.carry, p.grant, `=C${r}+D${r}`]]);
+      } else if (p.carry > 0 || p.grant > 0 || (p.code === "OL" && p.label && p.label !== POLICY_DEFAULTS.OL)) {
+        const nextRow = Math.max(2, dash.getLastRow() + 1);
+        const label = p.label || POLICY_DEFAULTS[p.code];
+        dash.getRange(nextRow, 1, 1, 7).setValues([[
+          label,
+          p.code,
+          p.carry,
+          p.grant,
+          `=C${nextRow}+D${nextRow}`,
+          `=COUNTIF(Calendar!B2:AF13,"${p.code}")+0.5*COUNTIF(Calendar!B2:AF13,"${p.code}-0.5")`,
+          `=E${nextRow}-F${nextRow}`
+        ]]).setVerticalAlignment("middle");
+        dash.getRange(nextRow, 2, 1, 6).setHorizontalAlignment("center");
+        rowByCode[p.code] = nextRow;
+      }
+    });
+
+    if (shutdownEarned !== null) {
+      props_().setProperty("SHUTDOWN_CO_EARNED", String(shutdownEarned));
+    }
+
     return buildPayload_(loadContext_());
   });
 }
@@ -339,11 +430,38 @@ function buildPayload_(ctx) {
   // Allowances come from the Dashboard tab; used and left are counted here,
   // so the page never waits for the sheet's formulas to recalculate.
   const stats = {};
+  const toNum = v => (v === "" || v === null || v === undefined || isNaN(Number(v)) ? null : Number(v));
   requireSheet_(ctx.ss, TAB.DASHBOARD).getDataRange().getValues().slice(1).forEach(row => {
     const code = String(row[1] || "").trim().toUpperCase();
-    if (!["WFH", "EL", "SL", "CL"].includes(code)) return;
-    const total = Number(row[4]) || (Number(row[2]) || 0) + (Number(row[3]) || 0);
-    stats[code] = { total, used: used[code] || 0, remaining: total - (used[code] || 0) };
+    if (!POLICY_CODES.includes(code)) return;
+    const carryRaw = toNum(row[2]);
+    const grantRaw = toNum(row[3]);
+    const totalRaw = toNum(row[4]);
+    const carry = carryRaw !== null ? carryRaw : 0;
+    const grant = grantRaw !== null ? grantRaw : (totalRaw !== null ? totalRaw : 0);
+    const total = carryRaw !== null || grantRaw !== null ? Math.round((carry + grant) * 10) / 10 : (totalRaw !== null ? totalRaw : 0);
+    const usedCount = Math.round((used[code] || 0) * 10) / 10;
+    stats[code] = {
+      label: String(row[0] || POLICY_DEFAULTS[code]).trim(),
+      carry,
+      grant,
+      total,
+      used: usedCount,
+      remaining: Math.round((total - usedCount) * 10) / 10
+    };
+  });
+  POLICY_CODES.forEach(code => {
+    if (!stats[code]) {
+      const usedCount = Math.round((used[code] || 0) * 10) / 10;
+      stats[code] = {
+        label: POLICY_DEFAULTS[code],
+        carry: 0,
+        grant: 0,
+        total: 0,
+        used: usedCount,
+        remaining: Math.round((0 - usedCount) * 10) / 10
+      };
+    }
   });
 
   const earned = readEarned_(props_().getProperty("SHUTDOWN_CO_EARNED"));
@@ -541,7 +659,7 @@ function rebuildCalendar_() {
 
   calSheet.getRange(2, 2, 12, 31).setDataValidation(
     SpreadsheetApp.newDataValidation()
-      .requireValueInList(["P", "WFH", "EL", "SL", "CL", "CO", "H", "Sa", "Su"], true)
+      .requireValueInList(["P", "WFH", "EL", "SL", "CL", "OL", "CO", "H", "Sa", "Su"], true)
       .setAllowInvalid(true)
       .build()
   );
@@ -550,8 +668,12 @@ function rebuildCalendar_() {
 
   // The Dashboard's weekend count was written for "W"; point it at Sa and Su.
   const dash = ctx.ss.getSheetByName(TAB.DASHBOARD);
-  if (dash && ["W", "SA/SU"].includes(String(dash.getRange(7, 2).getValue()).trim().toUpperCase())) {
-    dash.getRange(7, 6).setFormula('=COUNTIF(Calendar!B2:AF13,"Sa")+COUNTIF(Calendar!B2:AF13,"Su")');
+  if (dash && dash.getLastRow() >= 2) {
+    dash.getRange(2, 2, dash.getLastRow() - 1, 1).getValues().forEach((r, i) => {
+      if (["W", "SA/SU"].includes(String(r[0] || "").trim().toUpperCase())) {
+        dash.getRange(i + 2, 6).setFormula('=COUNTIF(Calendar!B2:AF13,"Sa")+COUNTIF(Calendar!B2:AF13,"Su")');
+      }
+    });
   }
 
   logConflicts_(ctx, conflicts);
@@ -982,6 +1104,7 @@ function setupSheet() {
         ["Annual Leave", "EL", 0, 15, "=C3+D3", '=COUNTIF(Calendar!B2:AF13,"EL")+0.5*COUNTIF(Calendar!B2:AF13,"EL-0.5")', "=E3-F3"],
         ["Sick Leave", "SL", 0, 12, "=C4+D4", '=COUNTIF(Calendar!B2:AF13,"SL")+0.5*COUNTIF(Calendar!B2:AF13,"SL-0.5")', "=E4-F4"],
         ["Casual Leave", "CL", 0, 6, "=C5+D5", '=COUNTIF(Calendar!B2:AF13,"CL")+0.5*COUNTIF(Calendar!B2:AF13,"CL-0.5")', "=E5-F5"],
+        ["Other Leave", "OL", 0, 0, "=C6+D6", '=COUNTIF(Calendar!B2:AF13,"OL")+0.5*COUNTIF(Calendar!B2:AF13,"OL-0.5")', "=E6-F6"],
         ["Public Holidays", "H", "—", "—", "—", '=COUNTIF(Calendar!B2:AF13,"H")', "—"],
         ["Weekends", "Sa/Su", "—", "—", "—", '=COUNTIF(Calendar!B2:AF13,"Sa")+COUNTIF(Calendar!B2:AF13,"Su")', "—"]
       ];

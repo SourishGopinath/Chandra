@@ -36,6 +36,7 @@
             --EL: #55cb91;
             --CL: #b9a0f8;
             --SL: #e39ad9;
+            --OL: #2dd4bf;
             --CO: #62bdf0;
             --H: #f57f88;
             --P: #8b95ad;
@@ -391,6 +392,10 @@
             --k: var(--SL);
         }
 
+        .c[data-v="OL"] {
+            --k: var(--OL);
+        }
+
         .c[data-v="CO"] {
             --k: var(--CO);
         }
@@ -506,7 +511,7 @@
         /* Balances double as the colour key */
         .balances {
             display: grid;
-            grid-template-columns: repeat(6, minmax(0, 1fr));
+            grid-template-columns: repeat(var(--bal-cols, 6), minmax(0, 1fr));
             margin-top: 16px;
         }
 
@@ -807,6 +812,10 @@
 
         .k-SL {
             --k: var(--SL);
+        }
+
+        .k-OL {
+            --k: var(--OL);
         }
 
         .k-CO {
@@ -1298,6 +1307,7 @@
             --EL: #34D399;
             --CL: #FB923C;
             --SL: #E879F9;
+            --OL: #2DD4BF;
             --CO: #38BDF8;
 
             /* Motion */
@@ -1665,6 +1675,105 @@
             background-color: color-mix(in srgb, var(--accent) 60%, transparent);
         }
 
+        /* Leave policy dialog */
+        .policy-table {
+            display: grid;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .policy-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1.5fr) 82px 92px 58px;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .policy-row.policy-head {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 500;
+            padding-bottom: 2px;
+        }
+
+        .policy-row.policy-head span:nth-child(n+2) {
+            text-align: center;
+        }
+
+        .policy-row.policy-item {
+            padding: 8px 10px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            background: var(--raised);
+        }
+
+        .policy-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            font-weight: 500;
+        }
+
+        .policy-label small {
+            color: var(--muted);
+            font-size: 11.5px;
+            font-weight: 400;
+        }
+
+        .policy-row input[type="number"],
+        .policy-name-input {
+            width: 100%;
+            min-height: 32px;
+            padding: 4px 8px;
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            background: var(--page);
+            color: var(--text);
+            font-size: 13px;
+            transition: border-color .15s;
+        }
+
+        .policy-row input[type="number"] {
+            text-align: center;
+        }
+
+        .policy-row input:hover {
+            border-color: var(--faint);
+        }
+
+        .policy-row input:focus {
+            border-color: var(--accent);
+            outline: 0;
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+        }
+
+        .policy-total {
+            text-align: center;
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--k, var(--text));
+        }
+
+        .policy-dash {
+            text-align: center;
+            color: var(--faint);
+            font-size: 13px;
+        }
+
+        @media (max-width: 560px) {
+            .policy-row {
+                grid-template-columns: minmax(0, 1.2fr) 68px 72px 44px;
+                gap: 6px;
+            }
+
+            .policy-row input[type="number"],
+            .policy-name-input {
+                font-size: 14px;
+                padding: 4px 6px;
+            }
+        }
+
         /* Messages */
         .toast {
             background: var(--day);
@@ -1764,6 +1873,7 @@
         <h1 id="title">Chandra - Leave and calendar tracker</h1>
         <div class="top-actions">
             <span class="sync" id="sync" role="status">Loading</span>
+            <button class="btn" id="openPolicy" disabled>Leave policy</button>
             <button class="btn" id="openHolidays">Holidays</button>
             <label class="switch" title="Press E to switch"><input type="checkbox" role="switch"
                     id="editSwitch"><i></i>Edit</label>
@@ -1784,7 +1894,9 @@
         <p class="keys"><span><i class="key k-work"></i>Working</span><span><i
                     class="key k-H"></i>Holiday</span><span><i class="key k-WFH"></i>WFH</span><span><i
                     class="key k-EL"></i>Annual</span><span><i class="key k-CL"></i>Casual</span><span><i
-                    class="key k-SL"></i>Sick</span><span><i class="key k-CO"></i>Shutdown</span></p>
+                    class="key k-SL"></i>Sick</span><span id="keyOL" hidden><i class="key k-OL"></i><b
+                    id="keyOLName" style="font-weight:inherit">Other</b></span><span><i
+                    class="key k-CO"></i>Shutdown</span></p>
 
 
         <div class="cal loading" id="cal" role="group" aria-label="Year calendar"></div>
@@ -1842,6 +1954,66 @@
         </div>
     </dialog>
 
+    <dialog id="policyDialog" aria-labelledby="policyTitle">
+        <div class="d-head">
+            <h2 id="policyTitle">Leave policy</h2><button class="btn quiet" data-close>Close</button>
+        </div>
+        <form class="d-body" id="policyForm">
+            <p class="note">Declare the leaves offered by your organization's policy, plus any carry-forward from last
+                year. You can edit these numbers anytime.</p>
+            <div class="policy-table">
+                <div class="policy-row policy-head">
+                    <span>Leave type</span>
+                    <span>Carry</span>
+                    <span>Policy / yr</span>
+                    <span>Total</span>
+                </div>
+                <div class="policy-row policy-item k-EL">
+                    <span class="policy-label"><i class="key k-EL"></i>Annual leave <small>EL</small></span>
+                    <input type="number" id="polELCarry" min="0" max="366" step="0.5" aria-label="Annual leave carry forward">
+                    <input type="number" id="polELGrant" min="0" max="366" step="0.5" aria-label="Annual leave company policy">
+                    <span class="policy-total" id="polELTotal">0</span>
+                </div>
+                <div class="policy-row policy-item k-CL">
+                    <span class="policy-label"><i class="key k-CL"></i>Casual leave <small>CL</small></span>
+                    <input type="number" id="polCLCarry" min="0" max="366" step="0.5" aria-label="Casual leave carry forward">
+                    <input type="number" id="polCLGrant" min="0" max="366" step="0.5" aria-label="Casual leave company policy">
+                    <span class="policy-total" id="polCLTotal">0</span>
+                </div>
+                <div class="policy-row policy-item k-SL">
+                    <span class="policy-label"><i class="key k-SL"></i>Sick leave <small>SL</small></span>
+                    <input type="number" id="polSLCarry" min="0" max="366" step="0.5" aria-label="Sick leave carry forward">
+                    <input type="number" id="polSLGrant" min="0" max="366" step="0.5" aria-label="Sick leave company policy">
+                    <span class="policy-total" id="polSLTotal">0</span>
+                </div>
+                <div class="policy-row policy-item k-WFH">
+                    <span class="policy-label"><i class="key k-WFH"></i>Work from home <small>WFH</small></span>
+                    <input type="number" id="polWFHCarry" min="0" max="366" step="0.5" aria-label="WFH carry forward">
+                    <input type="number" id="polWFHGrant" min="0" max="366" step="0.5" aria-label="WFH company policy">
+                    <span class="policy-total" id="polWFHTotal">0</span>
+                </div>
+                <div class="policy-row policy-item k-OL">
+                    <span class="policy-label"><i class="key k-OL"></i><input type="text" id="polOLLabel"
+                            class="policy-name-input" maxlength="40" placeholder="Other leave"
+                            aria-label="Other leave name"></span>
+                    <input type="number" id="polOLCarry" min="0" max="366" step="0.5" aria-label="Other leave carry forward">
+                    <input type="number" id="polOLGrant" min="0" max="366" step="0.5" aria-label="Other leave company policy">
+                    <span class="policy-total" id="polOLTotal">0</span>
+                </div>
+                <div class="policy-row policy-item k-CO">
+                    <span class="policy-label"><i class="key k-CO"></i>Shutdown / Comp-off <small>CO</small></span>
+                    <span class="policy-dash">—</span>
+                    <input type="number" id="polCOEarned" min="0" max="366" step="0.5" aria-label="Shutdown comp-off earned">
+                    <span class="policy-total" id="polCOTotal">0</span>
+                </div>
+            </div>
+        </form>
+        <div class="d-foot">
+            <button type="button" class="btn" data-close>Cancel</button>
+            <button class="btn main" form="policyForm">Save policy</button>
+        </div>
+    </dialog>
+
     <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
     <script>
@@ -1878,6 +2050,8 @@
                 ["SL", /\b(?:sick|medical)\s+(?:leave|day)/i],
                 ["CL", /\bcasual\s+leave|\bCL\b/],
                 ["CL", /\bcasual\s+leave/i],
+                ["OL", /\b(?:other|bereavement|parental|maternity|paternity|marriage|study|wellness|floating|special)\s+leave|\bOL\b/],
+                ["OL", /\b(?:other|bereavement|parental|maternity|paternity|marriage|study|wellness|floating|special)\s+leave/i],
                 ["EL", /\b(?:annual|earned|privilege)\s+leave|\bvacation\b|\bPTO\b|\bEL\b/],
                 ["EL", /\b(?:annual|earned|privilege)\s+leave|\bvacation\b/i]
             ].map(([code, re]) => ({ code, at: body.search(re) })).filter(x => x.at >= 0).sort((a, b) => a.at - b.at);
@@ -1987,9 +2161,9 @@
             const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
             const NAMES = {
                 WFH: "Work from home", EL: "Annual leave", CL: "Casual leave", SL: "Sick leave",
-                CO: "Shutdown day off", H: "Holiday", P: "In office"
+                OL: "Other leave", CO: "Shutdown day off", H: "Holiday", P: "In office"
             };
-            const LOGGABLE = ["WFH", "EL", "CL", "SL", "CO"];
+            const LOGGABLE = ["WFH", "EL", "CL", "SL", "OL", "CO"];
             const CACHE = "attendance-tracker-v2";
 
             let state = null;            /* what the page shows, including changes still being saved */
@@ -2115,6 +2289,7 @@
             let painted = false;
             function paint() {
                 holidays = new Map(state.holidays.map(h => [h.date, h]));
+                NAMES.OL = (state.stats && state.stats.OL && state.stats.OL.label) || "Other leave";
                 const now = todayKey();
                 const used = {};
                 const monthLeave = Array(12).fill(0);
@@ -2125,7 +2300,7 @@
                     if (isLogged(code)) {
                         const amount = kind === code ? 1 : 0.5;
                         used[kind] = (used[kind] || 0) + amount;
-                        if (["EL", "CL", "SL"].includes(kind)) monthLeave[+key.slice(5, 7) - 1] += amount;
+                        if (["EL", "CL", "SL", "OL"].includes(kind)) monthLeave[+key.slice(5, 7) - 1] += amount;
                     }
                     const look = code + "|" + (key < now) + (key === now);
                     if (el.dataset.look !== look) {
@@ -2161,6 +2336,7 @@
                 $("title").textContent = "Chandra - Leave and calendar tracker";
                 $("cal").classList.remove("loading");
                 $("openLeave").disabled = false;
+                $("openPolicy").disabled = false;
                 paintBalances(used);
                 paintToday();
                 paintMode();
@@ -2183,27 +2359,39 @@
                 return MONTHS[m] + ": " + plural(mine, "leave day") + " logged, payslip says " + slip;
             }
 
-            let balancesBuilt = false;
+            let balancesSig = "";
             function paintBalances(used) {
                 const box = $("balances");
-                const total = code => (state.stats[code] || {}).total || 0;
+                const statOf = code => (state.stats && state.stats[code]) || {};
+                const total = code => statOf(code).total || 0;
                 const have = code => used[code] || 0;
                 const earned = state.compOff.earned;
                 const left = (code, all) => Math.round((all - have(code)) * 10) / 10;
+                const showOL = total("OL") > 0 || have("OL") > 0;
+                const olLabel = statOf("OL").label || "Other leave";
+                $("keyOL").hidden = !showOL;
+                $("keyOLName").textContent = olLabel;
+
                 const tiles = [
                     { code: "WFH", title: "WFH taken", big: have("WFH"), part: have("WFH"), all: total("WFH"), text: left("WFH", total("WFH")) + " left of " + total("WFH") },
-                    { code: "CL SL", title: "Leave taken", big: have("CL") + have("SL"), part: have("CL") + have("SL"), all: total("CL") + total("SL"), text: "Casual " + have("CL") + ", sick " + have("SL") },
+                    { code: "CL SL", title: "Leave taken", big: Math.round((have("CL") + have("SL")) * 10) / 10, part: have("CL") + have("SL"), all: total("CL") + total("SL"), text: "Casual " + have("CL") + ", sick " + have("SL") },
                     { code: "EL", title: "Annual leave left", big: left("EL", total("EL")), part: have("EL"), all: total("EL"), text: have("EL") + " used of " + total("EL") },
                     { code: "CL", title: "Casual leave left", big: left("CL", total("CL")), part: have("CL"), all: total("CL"), text: have("CL") + " used of " + total("CL") },
-                    { code: "SL", title: "Sick leave left", big: left("SL", total("SL")), part: have("SL"), all: total("SL"), text: have("SL") + " used of " + total("SL") },
-                    { code: "CO", title: "Shutdown left", big: left("CO", earned), part: have("CO"), all: earned, text: have("CO") + " used of " + earned + " earned" }
+                    { code: "SL", title: "Sick leave left", big: left("SL", total("SL")), part: have("SL"), all: total("SL"), text: have("SL") + " used of " + total("SL") }
                 ];
-                if (!balancesBuilt) {
-                    balancesBuilt = true;
+                if (showOL) {
+                    tiles.push({ code: "OL", title: olLabel + " left", big: left("OL", total("OL")), part: have("OL"), all: total("OL"), text: have("OL") + " used of " + total("OL") });
+                }
+                tiles.push({ code: "CO", title: "Shutdown left", big: left("CO", earned), part: have("CO"), all: earned, text: have("CO") + " used of " + earned + " earned" });
+
+                box.style.setProperty("--bal-cols", tiles.length);
+                const sig = tiles.map(t => t.code + ":" + t.title).join("|");
+                if (balancesSig !== sig) {
+                    balancesSig = sig;
                     box.innerHTML = tiles.map(t => {
                         const keys = t.code.split(" ");
                         return '<div class="bal k-' + keys[0] + '" data-codes="' + t.code + '"><h3>' +
-                            keys.map(k => '<i class="key k-' + k + '"></i>').join("") + t.title + "</h3>" +
+                            keys.map(k => '<i class="key k-' + k + '"></i>').join("") + esc(t.title) + "</h3>" +
                             '<strong class="big"></strong><p></p><div class="meter"><i></i></div></div>';
                     }).join("");
                 }
@@ -2590,11 +2778,81 @@
             balances.addEventListener("click", e => {
                 const btn = e.target.closest("[data-earn]");
                 if (!btn) return;
-                const next = Math.max(0, Math.min(31, state.compOff.earned + Number(btn.dataset.earn)));
+                const next = Math.max(0, Math.min(366, state.compOff.earned + Number(btn.dataset.earn)));
                 if (next === state.compOff.earned) return;
                 state.compOff.earned = next;
                 paint();
                 send("setShutdownEarned", next);
+            });
+
+            /* ---------- leave policy ---------- */
+            const policyDialog = $("policyDialog");
+            const POLICY_CODES = ["EL", "CL", "SL", "WFH", "OL"];
+            const numVal = id => {
+                const n = Number($(id).value);
+                return Number.isFinite(n) && n >= 0 ? Math.round(n * 10) / 10 : 0;
+            };
+
+            function updatePolicyTotals() {
+                POLICY_CODES.forEach(code => {
+                    const sum = Math.round((numVal("pol" + code + "Carry") + numVal("pol" + code + "Grant")) * 10) / 10;
+                    $("pol" + code + "Total").textContent = sum;
+                });
+                $("polCOTotal").textContent = numVal("polCOEarned");
+            }
+
+            function openPolicy() {
+                if (!state) return;
+                closePop();
+                POLICY_CODES.forEach(code => {
+                    const s = (state.stats && state.stats[code]) || {};
+                    const carry = s.carry !== undefined ? s.carry : 0;
+                    const grant = s.grant !== undefined ? s.grant : (s.total || 0);
+                    $("pol" + code + "Carry").value = carry;
+                    $("pol" + code + "Grant").value = grant;
+                });
+                $("polOLLabel").value = (state.stats && state.stats.OL && state.stats.OL.label) || "Other Leave";
+                $("polCOEarned").value = state.compOff ? state.compOff.earned : 0;
+                updatePolicyTotals();
+                policyDialog.showModal();
+            }
+
+            $("openPolicy").addEventListener("click", openPolicy);
+            $("policyForm").addEventListener("input", updatePolicyTotals);
+            $("policyForm").addEventListener("submit", e => {
+                e.preventDefault();
+                const policies = POLICY_CODES.map(code => {
+                    const item = {
+                        code,
+                        carry: numVal("pol" + code + "Carry"),
+                        grant: numVal("pol" + code + "Grant")
+                    };
+                    if (code === "OL") item.label = $("polOLLabel").value.trim() || "Other Leave";
+                    return item;
+                });
+                const shutdownEarned = numVal("polCOEarned");
+
+                // Optimistically update local state so balance cards reflect the new policy immediately
+                policies.forEach(p => {
+                    const prev = state.stats[p.code] || { used: 0 };
+                    const total = Math.round((p.carry + p.grant) * 10) / 10;
+                    state.stats[p.code] = {
+                        label: p.label || prev.label || NAMES[p.code],
+                        carry: p.carry,
+                        grant: p.grant,
+                        total,
+                        used: prev.used || 0,
+                        remaining: Math.round((total - (prev.used || 0)) * 10) / 10
+                    };
+                });
+                state.compOff.earned = shutdownEarned;
+                state.compOff.remaining = Math.round((shutdownEarned - (state.compOff.redeemed || 0)) * 10) / 10;
+
+                policyDialog.close();
+                paint();
+                send("saveLeavePolicy", { policies, shutdownEarned }).then(res => {
+                    if (res) toast("Leave policy saved");
+                });
             });
 
             /* ---------- today ---------- */
