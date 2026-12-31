@@ -1,0 +1,12 @@
+# Personal chat exports (may contain private links, emails, or screenshots)
+Claude_*.md
+Gemini_*.md
+
+# Personal PDFs (payslips, company holiday lists)
+*.pdf
+
+# OS and editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
