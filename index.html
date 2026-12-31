@@ -36,8 +36,8 @@
             --EL: #55cb91;
             --CL: #b9a0f8;
             --SL: #e39ad9;
-            --OL: #2dd4bf;
-            --CO: #62bdf0;
+            --SD: #62bdf0;
+            --CO: #2dd4bf;
             --H: #f57f88;
             --P: #8b95ad;
 
@@ -392,8 +392,8 @@
             --k: var(--SL);
         }
 
-        .c[data-v="OL"] {
-            --k: var(--OL);
+        .c[data-v="SD"] {
+            --k: var(--SD);
         }
 
         .c[data-v="CO"] {
@@ -508,10 +508,10 @@
             display: none;
         }
 
-        /* Balances double as the colour key */
+        /* Balances double as the colour key — always one dynamic single row on desktop */
         .balances {
             display: grid;
-            grid-template-columns: repeat(var(--bal-cols, 6), minmax(0, 1fr));
+            grid-template-columns: repeat(var(--bal-cols, 5), minmax(0, 1fr));
             margin-top: 16px;
         }
 
@@ -814,8 +814,8 @@
             --k: var(--SL);
         }
 
-        .k-OL {
-            --k: var(--OL);
+        .k-SD {
+            --k: var(--SD);
         }
 
         .k-CO {
@@ -1307,8 +1307,8 @@
             --EL: #34D399;
             --CL: #FB923C;
             --SL: #E879F9;
-            --OL: #2DD4BF;
-            --CO: #38BDF8;
+            --SD: #38BDF8;
+            --CO: #2DD4BF;
 
             /* Motion */
             --pop: cubic-bezier(.2, .9, .3, 1);
@@ -1506,21 +1506,43 @@
             }
         }
 
-        /* Balances */
+        /* Balances — dynamically fits any number of leave types on a single desktop row */
         .balances {
-            gap: 12px;
+            gap: clamp(6px, .9vw, 12px);
             margin-top: 12px;
         }
 
+        .balances[data-density="compact"] {
+            gap: 8px;
+        }
+
+        .balances[data-density="tight"] {
+            gap: 6px;
+        }
+
         .balances .bal:nth-child(n) {
+            container-type: inline-size;
             display: grid;
-            grid-template-columns: auto 1fr;
+            grid-template-columns: auto minmax(0, 1fr);
             align-items: baseline;
-            column-gap: 10px;
+            column-gap: 8px;
+            min-width: 0;
             padding: 12px 14px 14px;
             border: 1px solid var(--line);
             border-radius: 10px;
             background: var(--raised);
+            overflow: hidden;
+        }
+
+        .balances[data-density="compact"] .bal:nth-child(n) {
+            padding: 10px 11px 12px;
+            column-gap: 6px;
+        }
+
+        .balances[data-density="tight"] .bal:nth-child(n) {
+            grid-template-columns: minmax(0, 1fr);
+            padding: 8px 9px 10px;
+            column-gap: 4px;
         }
 
         .bal h3,
@@ -1528,16 +1550,65 @@
             grid-column: 1 / -1;
         }
 
+        .bal h3 {
+            min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .bal h3 span {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
         .bal .big {
             margin: 4px 0 0;
             color: var(--k);
-            font-size: 26px;
+            font-size: clamp(18px, 1.9vw, 26px);
             font-weight: 700;
+            line-height: 1.1;
         }
 
         .bal p {
-            min-height: 24px;
-            line-height: 24px;
+            min-width: 0;
+            min-height: 22px;
+            line-height: 22px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .balances[data-density="compact"] .bal h3 {
+            font-size: 12px;
+            gap: 6px;
+        }
+
+        .balances[data-density="compact"] .bal .big {
+            font-size: 22px;
+        }
+
+        .balances[data-density="compact"] .bal p {
+            font-size: 12px;
+            min-height: 20px;
+            line-height: 20px;
+        }
+
+        .balances[data-density="tight"] .bal h3 {
+            font-size: 11px;
+            gap: 5px;
+        }
+
+        .balances[data-density="tight"] .bal .big {
+            margin-top: 2px;
+            font-size: 19px;
+        }
+
+        .balances[data-density="tight"] .bal p {
+            font-size: 11px;
+            min-height: 16px;
+            line-height: 16px;
         }
 
         .meter {
@@ -1546,15 +1617,43 @@
             background: var(--day);
         }
 
-        .earned button {
-            width: 22px;
-            height: 22px;
-            background: var(--day);
+        .balances[data-density="tight"] .meter {
+            margin-top: 6px;
         }
 
-        .earned button:hover {
-            background: var(--hover);
-            border-color: var(--hover);
+        @container (max-width: 175px) {
+            .bal h3 {
+                font-size: 11.5px;
+                gap: 6px;
+            }
+
+            .bal .big {
+                font-size: 21px;
+            }
+
+            .bal p {
+                grid-column: 1 / -1;
+                font-size: 11.5px;
+                min-height: 18px;
+                line-height: 18px;
+            }
+        }
+
+        @container (max-width: 120px) {
+            .bal h3 {
+                font-size: 10.5px;
+                gap: 4px;
+            }
+
+            .bal .big {
+                font-size: 18px;
+            }
+
+            .bal p {
+                font-size: 10.5px;
+                min-height: 16px;
+                line-height: 16px;
+            }
         }
 
         /* Pop-up under a day */
@@ -1676,6 +1775,10 @@
         }
 
         /* Leave policy dialog */
+        #policyDialog {
+            width: min(690px, calc(100vw - 24px));
+        }
+
         .policy-table {
             display: grid;
             gap: 8px;
@@ -1684,7 +1787,7 @@
 
         .policy-row {
             display: grid;
-            grid-template-columns: minmax(0, 1.5fr) 82px 92px 58px;
+            grid-template-columns: 26px minmax(0, 1.5fr) 68px 76px 84px 48px 30px;
             align-items: center;
             gap: 8px;
         }
@@ -1693,10 +1796,10 @@
             color: var(--muted);
             font-size: 12px;
             font-weight: 500;
-            padding-bottom: 2px;
+            padding: 0 10px 2px;
         }
 
-        .policy-row.policy-head span:nth-child(n+2) {
+        .policy-row.policy-head span:nth-child(n+3) {
             text-align: center;
         }
 
@@ -1707,22 +1810,24 @@
             background: var(--raised);
         }
 
-        .policy-label {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            min-width: 0;
-            font-weight: 500;
+        .policy-color {
+            width: 22px;
+            height: 22px;
+            padding: 0;
+            border: 2px solid rgba(255, 255, 255, .18);
+            border-radius: 50%;
+            background: var(--k, var(--accent));
+            cursor: pointer;
+            transition: transform .12s, border-color .15s;
         }
 
-        .policy-label small {
-            color: var(--muted);
-            font-size: 11.5px;
-            font-weight: 400;
+        .policy-color:hover {
+            transform: scale(1.12);
+            border-color: #fff;
         }
 
         .policy-row input[type="number"],
-        .policy-name-input {
+        .policy-row input[type="text"] {
             width: 100%;
             min-height: 32px;
             padding: 4px 8px;
@@ -1734,8 +1839,28 @@
             transition: border-color .15s;
         }
 
-        .policy-row input[type="number"] {
+        .policy-row input[type="number"],
+        .policy-code-input {
             text-align: center;
+        }
+
+        .policy-code-input {
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: .03em;
+        }
+
+        .policy-code-badge {
+            display: inline-grid;
+            place-items: center;
+            min-height: 30px;
+            padding: 0 6px;
+            border-radius: 6px;
+            background: color-mix(in srgb, var(--k, var(--accent)) 16%, var(--panel));
+            color: var(--k, var(--text));
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: .03em;
         }
 
         .policy-row input:hover {
@@ -1755,22 +1880,83 @@
             color: var(--k, var(--text));
         }
 
-        .policy-dash {
-            text-align: center;
-            color: var(--faint);
-            font-size: 13px;
+        .policy-del {
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: 1px solid transparent;
+            border-radius: 7px;
+            background: none;
+            color: var(--muted);
+            font-size: 17px;
+            line-height: 1;
+            cursor: pointer;
+            transition: background .15s, color .15s, border-color .15s;
         }
 
-        @media (max-width: 560px) {
-            .policy-row {
-                grid-template-columns: minmax(0, 1.2fr) 68px 72px 44px;
+        .policy-del:hover {
+            background: color-mix(in srgb, var(--H) 18%, var(--panel));
+            border-color: color-mix(in srgb, var(--H) 45%, transparent);
+            color: var(--H);
+        }
+
+        .policy-add-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .policy-presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .preset-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 28px;
+            padding: 0 10px;
+            border: 1px dashed var(--line);
+            border-radius: 999px;
+            background: none;
+            color: var(--muted);
+            font-size: 12px;
+            cursor: pointer;
+            transition: border-color .15s, color .15s, background .15s;
+        }
+
+        .preset-chip:hover {
+            border-style: solid;
+            border-color: var(--faint);
+            background: var(--raised);
+            color: var(--text);
+        }
+
+        @media (max-width: 640px) {
+            .policy-row.policy-head {
+                display: none;
+            }
+
+            .policy-row.policy-item {
+                grid-template-columns: 24px 1fr 64px 28px;
                 gap: 6px;
             }
 
-            .policy-row input[type="number"],
-            .policy-name-input {
-                font-size: 14px;
-                padding: 4px 6px;
+            .policy-row.policy-item .policy-carry {
+                grid-column: 1 / 3;
+            }
+
+            .policy-row.policy-item .policy-grant {
+                grid-column: 3 / 4;
+            }
+
+            .policy-row.policy-item .policy-total {
+                grid-column: 4 / 5;
             }
         }
 
@@ -1865,6 +2051,7 @@
             }
         }
     </style>
+    <style id="dynStyles"></style>
 </head>
 
 <body>
@@ -1891,13 +2078,7 @@
 
     <main class="planner" id="planner">
         <p class="hint" id="hint"></p>
-        <p class="keys"><span><i class="key k-work"></i>Working</span><span><i
-                    class="key k-H"></i>Holiday</span><span><i class="key k-WFH"></i>WFH</span><span><i
-                    class="key k-EL"></i>Annual</span><span><i class="key k-CL"></i>Casual</span><span><i
-                    class="key k-SL"></i>Sick</span><span id="keyOL" hidden><i class="key k-OL"></i><b
-                    id="keyOLName" style="font-weight:inherit">Other</b></span><span><i
-                    class="key k-CO"></i>Shutdown</span></p>
-
+        <p class="keys" id="keys"></p>
 
         <div class="cal loading" id="cal" role="group" aria-label="Year calendar"></div>
     </main>
@@ -1959,54 +2140,26 @@
             <h2 id="policyTitle">Leave policy</h2><button class="btn quiet" data-close>Close</button>
         </div>
         <form class="d-body" id="policyForm">
-            <p class="note">Declare the leaves offered by your organization's policy, plus any carry-forward from last
-                year. You can edit these numbers anytime.</p>
+            <p class="note">Customize leave types to match your organization's policy. Edit names and quotas, add as
+                many custom leaves as you need, or delete any field that doesn't apply. Click a colour dot to change its
+                colour.</p>
             <div class="policy-table">
                 <div class="policy-row policy-head">
-                    <span>Leave type</span>
+                    <span></span>
+                    <span>Leave / field name</span>
+                    <span>Code</span>
                     <span>Carry</span>
                     <span>Policy / yr</span>
                     <span>Total</span>
+                    <span></span>
                 </div>
-                <div class="policy-row policy-item k-EL">
-                    <span class="policy-label"><i class="key k-EL"></i>Annual leave <small>EL</small></span>
-                    <input type="number" id="polELCarry" min="0" max="366" step="0.5" aria-label="Annual leave carry forward">
-                    <input type="number" id="polELGrant" min="0" max="366" step="0.5" aria-label="Annual leave company policy">
-                    <span class="policy-total" id="polELTotal">0</span>
-                </div>
-                <div class="policy-row policy-item k-CL">
-                    <span class="policy-label"><i class="key k-CL"></i>Casual leave <small>CL</small></span>
-                    <input type="number" id="polCLCarry" min="0" max="366" step="0.5" aria-label="Casual leave carry forward">
-                    <input type="number" id="polCLGrant" min="0" max="366" step="0.5" aria-label="Casual leave company policy">
-                    <span class="policy-total" id="polCLTotal">0</span>
-                </div>
-                <div class="policy-row policy-item k-SL">
-                    <span class="policy-label"><i class="key k-SL"></i>Sick leave <small>SL</small></span>
-                    <input type="number" id="polSLCarry" min="0" max="366" step="0.5" aria-label="Sick leave carry forward">
-                    <input type="number" id="polSLGrant" min="0" max="366" step="0.5" aria-label="Sick leave company policy">
-                    <span class="policy-total" id="polSLTotal">0</span>
-                </div>
-                <div class="policy-row policy-item k-WFH">
-                    <span class="policy-label"><i class="key k-WFH"></i>Work from home <small>WFH</small></span>
-                    <input type="number" id="polWFHCarry" min="0" max="366" step="0.5" aria-label="WFH carry forward">
-                    <input type="number" id="polWFHGrant" min="0" max="366" step="0.5" aria-label="WFH company policy">
-                    <span class="policy-total" id="polWFHTotal">0</span>
-                </div>
-                <div class="policy-row policy-item k-OL">
-                    <span class="policy-label"><i class="key k-OL"></i><input type="text" id="polOLLabel"
-                            class="policy-name-input" maxlength="40" placeholder="Other leave"
-                            aria-label="Other leave name"></span>
-                    <input type="number" id="polOLCarry" min="0" max="366" step="0.5" aria-label="Other leave carry forward">
-                    <input type="number" id="polOLGrant" min="0" max="366" step="0.5" aria-label="Other leave company policy">
-                    <span class="policy-total" id="polOLTotal">0</span>
-                </div>
-                <div class="policy-row policy-item k-CO">
-                    <span class="policy-label"><i class="key k-CO"></i>Shutdown / Comp-off <small>CO</small></span>
-                    <span class="policy-dash">—</span>
-                    <input type="number" id="polCOEarned" min="0" max="366" step="0.5" aria-label="Shutdown comp-off earned">
-                    <span class="policy-total" id="polCOTotal">0</span>
-                </div>
+                <div id="policyRows" style="display:grid;gap:8px"></div>
             </div>
+            <div class="policy-add-bar">
+                <button type="button" class="btn small" id="addPolicyBtn">+ Add leave type</button>
+            </div>
+            <div class="policy-presets" id="policyPresets"></div>
+            <p class="found warn" id="policyError" role="alert"></p>
         </form>
         <div class="d-foot">
             <button type="button" class="btn" data-close>Cancel</button>
@@ -2020,7 +2173,7 @@
         /* ---------- parser:start ---------- */
         /* Turns a pasted email into a leave type, dates and a reason. Runs in the page, so the
            form fills in as you type. isFree(key) says whether a date is an ordinary working day. */
-        function parseLeaveText(raw, year, todayKey, isFree) {
+        function parseLeaveText(raw, year, todayKey, isFree, leaveTypes) {
             const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
             const DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
             const MON = "(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
@@ -2041,22 +2194,42 @@
                 .split(/^\s*(?:-{2,}\s*(?:original|forwarded) message|on .{5,80} wrote:)/im)[0]
                 .replace(/^\s*(?:from|sent|to|cc|bcc|date)\s*:.*$/gim, "");
 
-            /* Type: the first explicit name wins, then softer hints */
-            const strong = [
+            /* Type: match active leave types dynamically, then standard aliases */
+            const active = Array.isArray(leaveTypes) ? leaveTypes : [];
+            const activeCodes = new Set(active.map(t => t.code));
+            const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const rules = [
                 ["WFH", /\bwfh\b|\bwork(?:ing)?\s+(?:from\s+home|remotely)\b/i],
-                ["CO", /\bcomp(?:ensatory)?[\s-]?off\b|\bshut\s?down\b|\bCO\b(?!-)/],
-                ["CO", /\bcomp(?:ensatory)?[\s-]?off\b|\bshut\s?down\b/i],
+                ["SD", /\bannual\s+shut\s?down\b|\bshut\s?down\b|\bSD\b/],
+                ["SD", /\bannual\s+shut\s?down\b|\bshut\s?down\b/i],
+                ["CO", /\bcomp(?:ensatory)?[\s-]?off\b|\bCO\b(?!-)/],
+                ["CO", /\bcomp(?:ensatory)?[\s-]?off\b/i],
                 ["SL", /\b(?:sick|medical)\s+(?:leave|day)|\bSL\b/],
                 ["SL", /\b(?:sick|medical)\s+(?:leave|day)/i],
                 ["CL", /\bcasual\s+leave|\bCL\b/],
                 ["CL", /\bcasual\s+leave/i],
-                ["OL", /\b(?:other|bereavement|parental|maternity|paternity|marriage|study|wellness|floating|special)\s+leave|\bOL\b/],
-                ["OL", /\b(?:other|bereavement|parental|maternity|paternity|marriage|study|wellness|floating|special)\s+leave/i],
                 ["EL", /\b(?:annual|earned|privilege)\s+leave|\bvacation\b|\bPTO\b|\bEL\b/],
                 ["EL", /\b(?:annual|earned|privilege)\s+leave|\bvacation\b/i]
-            ].map(([code, re]) => ({ code, at: body.search(re) })).filter(x => x.at >= 0).sort((a, b) => a.at - b.at);
+            ];
+            active.forEach(t => {
+                if (t.label && t.label.length >= 3) {
+                    rules.push([t.code, new RegExp("\\b" + escRe(t.label) + "\\b", "i")]);
+                    const stem = t.label.replace(/\s+leave$/i, "").trim();
+                    if (stem.length >= 4 && stem !== t.label) {
+                        rules.push([t.code, new RegExp("\\b" + escRe(stem) + "\\s+(?:leave|day|off)\\b", "i")]);
+                    }
+                }
+                if (t.code && t.code.length >= 2) {
+                    rules.push([t.code, new RegExp("\\b" + escRe(t.code) + "\\b(?!-)")]);
+                }
+            });
+            const strong = rules
+                .filter(([c]) => !activeCodes.size || activeCodes.has(c))
+                .map(([code, re]) => ({ code, at: body.search(re) }))
+                .filter(x => x.at >= 0)
+                .sort((a, b) => a.at - b.at);
             let code = strong.length ? strong[0].code : null;
-            if (!code && /\b(?:unwell|sick|fever|ill(?:ness)?|not\s+feeling\s+well|doctor|hospital)\b/i.test(body)) code = "SL";
+            if (!code && (!activeCodes.size || activeCodes.has("SL")) && /\b(?:unwell|sick|fever|ill(?:ness)?|not\s+feeling\s+well|doctor|hospital)\b/i.test(body)) code = "SL";
 
             /* Dates: drop weekday names, then write out shorthand such as "10-11 Feb" in full */
             let text = body
@@ -2159,12 +2332,30 @@
             "use strict";
             const $ = id => document.getElementById(id);
             const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-            const NAMES = {
+            const SYSTEM_CODES = new Set(["", "H", "W", "SA", "SU", "SA/SU", "—"]);
+            const RESERVED_CODES = new Set(["H", "W", "SA", "SU", "SA/SU", "P", "NONE", "—"]);
+            const COLOR_PALETTE = ["#34D399", "#FB923C", "#E879F9", "#FBBF24", "#38BDF8", "#2DD4BF", "#FB7185", "#A3E635", "#A78BFA", "#F472B6"];
+            const POLICY_PRESETS = [
+                { code: "EL", label: "Annual Leave", grant: 15, color: "#34D399", isLeave: true },
+                { code: "CL", label: "Casual Leave", grant: 6, color: "#FB923C", isLeave: true },
+                { code: "SL", label: "Sick Leave", grant: 12, color: "#E879F9", isLeave: true },
+                { code: "WFH", label: "Work From Home", grant: 24, color: "#FBBF24", isLeave: false },
+                { code: "SD", label: "Annual Shutdown", grant: 6, color: "#38BDF8", isLeave: false },
+                { code: "CO", label: "Comp-Off", grant: 0, color: "#2DD4BF", isLeave: false },
+                { code: "BL", label: "Bereavement Leave", grant: 3, color: "#FB7185", isLeave: true },
+                { code: "PL", label: "Parental Leave", grant: 10, color: "#A78BFA", isLeave: true },
+                { code: "ML", label: "Marriage Leave", grant: 5, color: "#F472B6", isLeave: true },
+                { code: "WL", label: "Wellness Leave", grant: 3, color: "#A3E635", isLeave: true },
+                { code: "STL", label: "Study Leave", grant: 5, color: "#22D3EE", isLeave: true },
+                { code: "FL", label: "Floating Leave", grant: 2, color: "#F59E0B", isLeave: true }
+            ];
+            let NAMES = {
                 WFH: "Work from home", EL: "Annual leave", CL: "Casual leave", SL: "Sick leave",
-                OL: "Other leave", CO: "Shutdown day off", H: "Holiday", P: "In office"
+                SD: "Annual shutdown", CO: "Comp-off", H: "Holiday", P: "In office"
             };
-            const LOGGABLE = ["WFH", "EL", "CL", "SL", "OL", "CO"];
-            const CACHE = "attendance-tracker-v2";
+            let LOGGABLE = ["WFH", "EL", "CL", "SL", "SD", "CO"];
+            let LEAVE_SET = new Set(["EL", "CL", "SL"]);
+            const CACHE = "attendance-tracker-v3";
 
             let state = null;            /* what the page shows, including changes still being saved */
             let confirmed = null;        /* the last thing the sheet told us */
@@ -2186,12 +2377,14 @@
             const shortDate = key => say(key, { weekday: "short", day: "numeric", month: "short" });
             const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
             const base = code => String(code || "").replace(/-0\.5$/, "");
-            const isLogged = code => ["P", ...LOGGABLE].includes(base(code));
+            const isLogged = code => { const b = base(code).toUpperCase(); return Boolean(b) && !SYSTEM_CODES.has(b); };
             const weekend = key => { const w = toDate(key).getDay(); return w === 6 ? "Sa" : w === 0 ? "Su" : ""; };
             const codeAt = key => { const p = key.split("-"); return key.startsWith(year + "-") ? state.grid[p[1] - 1][p[2] - 1] : null; };
             const putCode = (key, code) => { const p = key.split("-"); state.grid[p[1] - 1][p[2] - 1] = code; };
             const natural = key => holidays.has(key) ? "H" : weekend(key);
-            const nameOf = code => (NAMES[base(code)] || "Working day") + (base(code) !== code ? ", half day" : "");
+            const nameOf = code => { const b = base(code); return (NAMES[b] || (b ? b : "Working day")) + (b !== code ? ", half day" : ""); };
+            const getLeaveTypes = () => (state && Array.isArray(state.leaveTypes) ? state.leaveTypes : []);
+            const typeByCode = code => getLeaveTypes().find(t => t.code === code) || null;
             const canHover = matchMedia("(hover: hover)").matches;
 
             /* ---------- talking to the sheet ---------- */
@@ -2286,10 +2479,24 @@
                 paint();
             }
 
+            function syncLeaveMeta() {
+                const list = getLeaveTypes();
+                const nextNames = { H: "Holiday", P: "In office" };
+                list.forEach(t => { nextNames[t.code] = t.label; });
+                NAMES = nextNames;
+                LOGGABLE = list.map(t => t.code);
+                LEAVE_SET = new Set(list.filter(t => t.isLeave).map(t => t.code));
+                $("dynStyles").textContent = list.map(t =>
+                    '.c[data-v="' + t.code + '"],.k-' + t.code + '{--k:' + t.color + '}'
+                ).join("");
+                $("keys").innerHTML = '<span><i class="key k-work"></i>Working</span><span><i class="key k-H"></i>Holiday</span>' +
+                    list.map(t => '<span><i class="key k-' + t.code + '"></i>' + esc(t.label) + "</span>").join("");
+            }
+
             let painted = false;
             function paint() {
                 holidays = new Map(state.holidays.map(h => [h.date, h]));
-                NAMES.OL = (state.stats && state.stats.OL && state.stats.OL.label) || "Other leave";
+                syncLeaveMeta();
                 const now = todayKey();
                 const used = {};
                 const monthLeave = Array(12).fill(0);
@@ -2300,7 +2507,7 @@
                     if (isLogged(code)) {
                         const amount = kind === code ? 1 : 0.5;
                         used[kind] = (used[kind] || 0) + amount;
-                        if (["EL", "CL", "SL", "OL"].includes(kind)) monthLeave[+key.slice(5, 7) - 1] += amount;
+                        if (LEAVE_SET.has(kind)) monthLeave[+key.slice(5, 7) - 1] += amount;
                     }
                     const look = code + "|" + (key < now) + (key === now);
                     if (el.dataset.look !== look) {
@@ -2362,38 +2569,37 @@
             let balancesSig = "";
             function paintBalances(used) {
                 const box = $("balances");
-                const statOf = code => (state.stats && state.stats[code]) || {};
-                const total = code => statOf(code).total || 0;
-                const have = code => used[code] || 0;
-                const earned = state.compOff.earned;
+                const list = getLeaveTypes();
+                const have = code => Math.round((used[code] || 0) * 10) / 10;
                 const left = (code, all) => Math.round((all - have(code)) * 10) / 10;
-                const showOL = total("OL") > 0 || have("OL") > 0;
-                const olLabel = statOf("OL").label || "Other leave";
-                $("keyOL").hidden = !showOL;
-                $("keyOLName").textContent = olLabel;
 
-                const tiles = [
-                    { code: "WFH", title: "WFH taken", big: have("WFH"), part: have("WFH"), all: total("WFH"), text: left("WFH", total("WFH")) + " left of " + total("WFH") },
-                    { code: "CL SL", title: "Leave taken", big: Math.round((have("CL") + have("SL")) * 10) / 10, part: have("CL") + have("SL"), all: total("CL") + total("SL"), text: "Casual " + have("CL") + ", sick " + have("SL") },
-                    { code: "EL", title: "Annual leave left", big: left("EL", total("EL")), part: have("EL"), all: total("EL"), text: have("EL") + " used of " + total("EL") },
-                    { code: "CL", title: "Casual leave left", big: left("CL", total("CL")), part: have("CL"), all: total("CL"), text: have("CL") + " used of " + total("CL") },
-                    { code: "SL", title: "Sick leave left", big: left("SL", total("SL")), part: have("SL"), all: total("SL"), text: have("SL") + " used of " + total("SL") }
-                ];
-                if (showOL) {
-                    tiles.push({ code: "OL", title: olLabel + " left", big: left("OL", total("OL")), part: have("OL"), all: total("OL"), text: have("OL") + " used of " + total("OL") });
-                }
-                tiles.push({ code: "CO", title: "Shutdown left", big: left("CO", earned), part: have("CO"), all: earned, text: have("CO") + " used of " + earned + " earned" });
+                const tiles = list.map(t => {
+                    const all = Number(t.total) || 0;
+                    const u = have(t.code);
+                    const rem = left(t.code, all);
+                    if (t.code === "WFH") {
+                        return { code: t.code, title: t.label, big: u, part: u, all, text: rem + " left of " + all };
+                    }
+                    return {
+                        code: t.code,
+                        title: t.label,
+                        big: rem,
+                        part: u,
+                        all,
+                        text: u + " used of " + all
+                    };
+                });
 
-                box.style.setProperty("--bal-cols", tiles.length);
+                box.style.setProperty("--bal-cols", Math.max(1, tiles.length));
+                box.dataset.density = tiles.length >= 9 ? "tight" : tiles.length >= 7 ? "compact" : "normal";
                 const sig = tiles.map(t => t.code + ":" + t.title).join("|");
                 if (balancesSig !== sig) {
                     balancesSig = sig;
-                    box.innerHTML = tiles.map(t => {
-                        const keys = t.code.split(" ");
-                        return '<div class="bal k-' + keys[0] + '" data-codes="' + t.code + '"><h3>' +
-                            keys.map(k => '<i class="key k-' + k + '"></i>').join("") + esc(t.title) + "</h3>" +
-                            '<strong class="big"></strong><p></p><div class="meter"><i></i></div></div>';
-                    }).join("");
+                    box.innerHTML = tiles.map(t =>
+                        '<div class="bal k-' + t.code + '" data-codes="' + t.code + '" title="' + esc(t.title) + '"><h3>' +
+                        '<i class="key k-' + t.code + '"></i><span>' + esc(t.title) + "</span></h3>" +
+                        '<strong class="big"></strong><p></p><div class="meter"><i></i></div></div>'
+                    ).join("");
                 }
                 tiles.forEach((t, i) => {
                     const el = box.children[i];
@@ -2402,14 +2608,8 @@
                     big.classList.toggle("over", t.big < 0);
                     el.querySelector(".meter i").style.width = (t.all ? Math.min(100, t.part / t.all * 100) : 0) + "%";
                     const p = el.querySelector("p");
-                    if (t.code === "CO" && editing) {
-                        if (!p.querySelector("button")) {
-                            p.innerHTML = '<span class="earned">Earned <button type="button" data-earn="-1" aria-label="One fewer day earned">−</button><b></b><button type="button" data-earn="1" aria-label="One more day earned">+</button></span>';
-                        }
-                        p.querySelector("b").textContent = earned;
-                    } else {
-                        p.textContent = t.text;
-                    }
+                    p.textContent = t.text;
+                    el.title = t.title + " — " + t.text;
                 });
             }
 
@@ -2428,7 +2628,9 @@
                     else text = "Logged as " + nameOf(code).toLowerCase() + ".";
                 }
                 $("todayState").textContent = text;
-                $("todayWfh").disabled = !open;
+                const hasWfh = Boolean(typeByCode("WFH"));
+                $("todayWfh").hidden = !hasWfh;
+                $("todayWfh").disabled = !open || !hasWfh;
 
                 const next = state.holidays.find(h => h.date > key && !weekend(h.date));
                 if (!next) { $("nextHoliday").textContent = ""; return; }
@@ -2562,7 +2764,7 @@
                 const hol = holidays.get(key);
                 const current = isLogged(code) ? kind : "";
                 const options = [["", hol ? "Holiday" : "Working"], ...LOGGABLE.map(c => [c, NAMES[c]])];
-                if (kind === "P") options.push(["P", NAMES.P]);
+                if (current && !LOGGABLE.includes(current)) options.push([current, nameOf(current)]);
                 openPop(el,
                     '<form data-act="save"><p class="date">' + longDate(key) + "</p>" +
                     (hol ? '<p class="what k-H"><i class="key"></i>' + esc(hol.name) + "</p>" : "") +
@@ -2775,82 +2977,197 @@
                 focusCodes(tile ? tile.dataset.codes.split(" ") : null);
             });
             balances.addEventListener("pointerleave", () => focusCodes(null));
-            balances.addEventListener("click", e => {
-                const btn = e.target.closest("[data-earn]");
-                if (!btn) return;
-                const next = Math.max(0, Math.min(366, state.compOff.earned + Number(btn.dataset.earn)));
-                if (next === state.compOff.earned) return;
-                state.compOff.earned = next;
-                paint();
-                send("setShutdownEarned", next);
-            });
 
             /* ---------- leave policy ---------- */
             const policyDialog = $("policyDialog");
-            const POLICY_CODES = ["EL", "CL", "SL", "WFH", "OL"];
-            const numVal = id => {
-                const n = Number($(id).value);
-                return Number.isFinite(n) && n >= 0 ? Math.round(n * 10) / 10 : 0;
-            };
+            let draftPolicies = [];
 
-            function updatePolicyTotals() {
-                POLICY_CODES.forEach(code => {
-                    const sum = Math.round((numVal("pol" + code + "Carry") + numVal("pol" + code + "Grant")) * 10) / 10;
-                    $("pol" + code + "Total").textContent = sum;
-                });
-                $("polCOTotal").textContent = numVal("polCOEarned");
+            function pickNextColor() {
+                const used = new Set(draftPolicies.map(p => (p.color || "").toUpperCase()));
+                return COLOR_PALETTE.find(c => !used.has(c.toUpperCase())) || COLOR_PALETTE[draftPolicies.length % COLOR_PALETTE.length];
+            }
+
+            function suggestCode(name, excludeIdx) {
+                const taken = new Set(draftPolicies.filter((_, i) => i !== excludeIdx).map(p => p.code.toUpperCase()));
+                const words = String(name || "").toUpperCase().replace(/[^A-Z0-9\s]/g, " ").trim().split(/\s+/).filter(Boolean);
+                let baseCode = "";
+                if (words.length >= 2) baseCode = words.map(w => w[0]).join("").slice(0, 4);
+                else if (words.length === 1) baseCode = words[0].slice(0, 3);
+                if (!baseCode) return "";
+                let candidate = baseCode;
+                let n = 2;
+                while (RESERVED_CODES.has(candidate) || taken.has(candidate)) {
+                    candidate = (baseCode.slice(0, 4) + n).slice(0, 5);
+                    n++;
+                }
+                return candidate;
+            }
+
+            function renderPolicyDraft() {
+                const rowsEl = $("policyRows");
+                rowsEl.innerHTML = draftPolicies.map((p, i) => {
+                    const total = Math.round(((Number(p.carry) || 0) + (Number(p.grant) || 0)) * 10) / 10;
+                    const codeField = p.isNew
+                        ? '<input type="text" class="policy-code-input" data-field="code" maxlength="5" value="' + esc(p.code) + '" placeholder="CODE" aria-label="Short code">'
+                        : '<span class="policy-code-badge" style="--k:' + esc(p.color) + '">' + esc(p.code) + "</span>";
+                    return '<div class="policy-row policy-item" data-idx="' + i + '" style="--k:' + esc(p.color) + '">' +
+                        '<button type="button" class="policy-color" data-act="color" title="Click to change colour" aria-label="Change colour"></button>' +
+                        '<input type="text" data-field="label" maxlength="40" value="' + esc(p.label) + '" placeholder="e.g. Parental Leave" aria-label="Leave name">' +
+                        codeField +
+                        '<input type="number" class="policy-carry" data-field="carry" min="0" max="366" step="0.5" value="' + p.carry + '" aria-label="Carry forward">' +
+                        '<input type="number" class="policy-grant" data-field="grant" min="0" max="366" step="0.5" value="' + p.grant + '" aria-label="Company policy per year">' +
+                        '<span class="policy-total" data-total>' + total + "</span>" +
+                        '<button type="button" class="policy-del" data-act="del" title="Delete this field" aria-label="Delete ' + esc(p.label || p.code || "leave type") + '">&times;</button>' +
+                        "</div>";
+                }).join("");
+
+                const existingCodes = new Set(draftPolicies.map(p => p.code.toUpperCase()));
+                const available = POLICY_PRESETS.filter(pr => !existingCodes.has(pr.code));
+                $("policyPresets").innerHTML = available.map(pr =>
+                    '<button type="button" class="preset-chip" data-preset="' + pr.code + '"><i class="key" style="background:' + pr.color + '"></i>+ ' + esc(pr.label) + "</button>"
+                ).join("");
+                $("policyError").textContent = "";
             }
 
             function openPolicy() {
                 if (!state) return;
                 closePop();
-                POLICY_CODES.forEach(code => {
-                    const s = (state.stats && state.stats[code]) || {};
-                    const carry = s.carry !== undefined ? s.carry : 0;
-                    const grant = s.grant !== undefined ? s.grant : (s.total || 0);
-                    $("pol" + code + "Carry").value = carry;
-                    $("pol" + code + "Grant").value = grant;
-                });
-                $("polOLLabel").value = (state.stats && state.stats.OL && state.stats.OL.label) || "Other Leave";
-                $("polCOEarned").value = state.compOff ? state.compOff.earned : 0;
-                updatePolicyTotals();
+                draftPolicies = getLeaveTypes().map(t => ({
+                    code: t.code,
+                    label: t.label,
+                    carry: Number(t.carry) || 0,
+                    grant: Number(t.grant) || 0,
+                    color: t.color || "#34D399",
+                    isLeave: t.isLeave !== false,
+                    isNew: false,
+                    customCode: true
+                }));
+                renderPolicyDraft();
                 policyDialog.showModal();
             }
 
             $("openPolicy").addEventListener("click", openPolicy);
-            $("policyForm").addEventListener("input", updatePolicyTotals);
+            $("addPolicyBtn").addEventListener("click", () => {
+                draftPolicies.push({
+                    code: "",
+                    label: "",
+                    carry: 0,
+                    grant: 5,
+                    color: pickNextColor(),
+                    isLeave: true,
+                    isNew: true,
+                    customCode: false
+                });
+                renderPolicyDraft();
+                const lastInput = $("policyRows").querySelector('.policy-item:last-child [data-field="label"]');
+                if (lastInput) lastInput.focus();
+            });
+
+            $("policyPresets").addEventListener("click", e => {
+                const btn = e.target.closest("[data-preset]");
+                if (!btn) return;
+                const pr = POLICY_PRESETS.find(x => x.code === btn.dataset.preset);
+                if (!pr) return;
+                draftPolicies.push({
+                    code: pr.code,
+                    label: pr.label,
+                    carry: 0,
+                    grant: pr.grant,
+                    color: pr.color,
+                    isLeave: pr.isLeave,
+                    isNew: false,
+                    customCode: true
+                });
+                renderPolicyDraft();
+            });
+
+            $("policyRows").addEventListener("click", e => {
+                const row = e.target.closest(".policy-item");
+                if (!row) return;
+                const idx = Number(row.dataset.idx);
+                const act = e.target.dataset.act;
+                if (act === "del") {
+                    draftPolicies.splice(idx, 1);
+                    renderPolicyDraft();
+                } else if (act === "color") {
+                    const cur = COLOR_PALETTE.findIndex(c => c.toUpperCase() === (draftPolicies[idx].color || "").toUpperCase());
+                    draftPolicies[idx].color = COLOR_PALETTE[(cur + 1) % COLOR_PALETTE.length];
+                    row.style.setProperty("--k", draftPolicies[idx].color);
+                    const badge = row.querySelector(".policy-code-badge");
+                    if (badge) badge.style.setProperty("--k", draftPolicies[idx].color);
+                }
+            });
+
+            $("policyRows").addEventListener("input", e => {
+                const row = e.target.closest(".policy-item");
+                if (!row) return;
+                const idx = Number(row.dataset.idx);
+                const field = e.target.dataset.field;
+                const item = draftPolicies[idx];
+                if (!item || !field) return;
+                if (field === "label") {
+                    item.label = e.target.value;
+                    if (item.isNew && !item.customCode) {
+                        item.code = suggestCode(item.label, idx);
+                        const codeInput = row.querySelector('[data-field="code"]');
+                        if (codeInput) codeInput.value = item.code;
+                    }
+                } else if (field === "code") {
+                    item.customCode = true;
+                    item.code = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5);
+                    e.target.value = item.code;
+                } else if (field === "carry" || field === "grant") {
+                    const n = Number(e.target.value);
+                    item[field] = Number.isFinite(n) && n >= 0 ? Math.round(n * 10) / 10 : 0;
+                    const sum = Math.round(((Number(item.carry) || 0) + (Number(item.grant) || 0)) * 10) / 10;
+                    row.querySelector("[data-total]").textContent = sum;
+                }
+                $("policyError").textContent = "";
+            });
+
             $("policyForm").addEventListener("submit", e => {
                 e.preventDefault();
-                const policies = POLICY_CODES.map(code => {
-                    const item = {
+                const errEl = $("policyError");
+                if (!draftPolicies.length) {
+                    errEl.textContent = "Keep at least one leave or attendance type.";
+                    return;
+                }
+                const seen = new Set();
+                const payloadList = [];
+                for (let i = 0; i < draftPolicies.length; i++) {
+                    const p = draftPolicies[i];
+                    const label = String(p.label || "").replace(/\s+/g, " ").trim().slice(0, 40);
+                    const code = String(p.code || "").trim().toUpperCase();
+                    if (!label) { errEl.textContent = "Every leave type needs a name."; return; }
+                    if (!/^[A-Z0-9]{1,5}$/.test(code)) { errEl.textContent = 'Code for "' + label + '" must be 1–5 letters or numbers.'; return; }
+                    if (RESERVED_CODES.has(code)) { errEl.textContent = '"' + code + '" is reserved by the calendar. Pick another code.'; return; }
+                    if (seen.has(code)) { errEl.textContent = 'Duplicate code "' + code + '". Each leave type needs a unique code.'; return; }
+                    seen.add(code);
+                    payloadList.push({
                         code,
-                        carry: numVal("pol" + code + "Carry"),
-                        grant: numVal("pol" + code + "Grant")
-                    };
-                    if (code === "OL") item.label = $("polOLLabel").value.trim() || "Other Leave";
-                    return item;
-                });
-                const shutdownEarned = numVal("polCOEarned");
+                        label,
+                        carry: Math.max(0, Math.min(366, Math.round((Number(p.carry) || 0) * 10) / 10)),
+                        grant: Math.max(0, Math.min(366, Math.round((Number(p.grant) || 0) * 10) / 10)),
+                        color: p.color || pickNextColor(),
+                        isLeave: p.isLeave !== false
+                    });
+                }
 
-                // Optimistically update local state so balance cards reflect the new policy immediately
-                policies.forEach(p => {
-                    const prev = state.stats[p.code] || { used: 0 };
+                // Optimistically update local state
+                const nextStats = {};
+                state.leaveTypes = payloadList.map(p => {
+                    const prev = (state.stats && state.stats[p.code]) || {};
+                    const used = Number(prev.used) || 0;
                     const total = Math.round((p.carry + p.grant) * 10) / 10;
-                    state.stats[p.code] = {
-                        label: p.label || prev.label || NAMES[p.code],
-                        carry: p.carry,
-                        grant: p.grant,
-                        total,
-                        used: prev.used || 0,
-                        remaining: Math.round((total - (prev.used || 0)) * 10) / 10
-                    };
+                    const entry = Object.assign({}, p, { total, used, remaining: Math.round((total - used) * 10) / 10 });
+                    nextStats[p.code] = entry;
+                    return entry;
                 });
-                state.compOff.earned = shutdownEarned;
-                state.compOff.remaining = Math.round((shutdownEarned - (state.compOff.redeemed || 0)) * 10) / 10;
+                state.stats = nextStats;
 
                 policyDialog.close();
                 paint();
-                send("saveLeavePolicy", { policies, shutdownEarned }).then(res => {
+                send("saveLeavePolicy", { leaveTypes: payloadList }).then(res => {
                     if (res) toast("Leave policy saved");
                 });
             });
@@ -2871,9 +3188,11 @@
             function openLeave() {
                 closePop();
                 $("leaveForm").reset();
-                const options = LOGGABLE.filter(c => c !== "WFH").concat("WFH").map(c => [c, NAMES[c]]);
+                const ordered = LOGGABLE.filter(c => c !== "WFH").concat(LOGGABLE.includes("WFH") ? ["WFH"] : []);
+                const options = ordered.map(c => [c, NAMES[c]]);
                 if (editing) options.push(["", "Working (clear)"]);
-                $("lvTypes").innerHTML = picks("lvType", options, "EL");
+                const defaultCode = ordered.includes("EL") ? "EL" : (ordered[0] || "");
+                $("lvTypes").innerHTML = picks("lvType", options, defaultCode);
                 const now = todayKey();
                 const start = now.startsWith(year + "-") ? now : year + "-01-01";
                 ["lvFrom", "lvTo"].forEach(id => { $(id).min = year + "-01-01"; $(id).max = year + "-12-31"; $(id).value = start; });
@@ -2889,8 +3208,11 @@
                 const text = $("lvText").value.trim();
                 note.className = "found";
                 if (!text) { note.textContent = ""; return; }
-                const hit = parseLeaveText(text, year, todayKey(), isFree);
-                if (hit.code) document.querySelector('[name="lvType"][value="' + hit.code + '"]').checked = true;
+                const hit = parseLeaveText(text, year, todayKey(), isFree, getLeaveTypes());
+                if (hit.code) {
+                    const radio = document.querySelector('[name="lvType"][value="' + hit.code + '"]');
+                    if (radio) radio.checked = true;
+                }
                 if (hit.from) { $("lvFrom").value = hit.from; $("lvTo").value = hit.to; }
                 if (hit.reason) $("lvReason").value = hit.reason.slice(0, 200);
                 if (!hit.from) {
@@ -2900,7 +3222,7 @@
                     note.textContent = hit.warning || "Dates filled in. Pick the type, since the email doesn't say.";
                     note.classList.add("warn");
                 } else {
-                    note.textContent = "Filled in from your email: " + NAMES[hit.code].toLowerCase() + ", " + shortDate(hit.from) + (hit.to !== hit.from ? " to " + shortDate(hit.to) : "") + ".";
+                    note.textContent = "Filled in from your email: " + (NAMES[hit.code] || hit.code).toLowerCase() + ", " + shortDate(hit.from) + (hit.to !== hit.from ? " to " + shortDate(hit.to) : "") + ".";
                     note.classList.add("good");
                 }
                 paintPreview();
@@ -2945,13 +3267,13 @@
                         return '<span class="' + kind + '" title="' + esc(shortDate(d.key)) + '">' + (+d.key.slice(8)) + "<small>" + say(d.key, { weekday: "short" }).slice(0, 2) + "</small></span>";
                     }).join("") + "</div>";
                 }
-                let lead = n ? (code ? plural(n, "day") + " of " + NAMES[code].toLowerCase() : plural(n, "day") + " will be cleared") : "Nothing to log on these dates";
+                let lead = n ? (code ? plural(n, "day") + " of " + nameOf(code).toLowerCase() : plural(n, "day") + " will be cleared") : "Nothing to log on these dates";
                 let short = false;
                 if (n && code) {
-                    const all = code === "CO" ? state.compOff.earned : (state.stats[code] || {}).total || 0;
+                    const all = (typeByCode(code) || {}).total || 0;
                     let used = 0;
                     state.grid.forEach(row => row.forEach(c => { if (base(c) === code) used += c === code ? 1 : .5; }));
-                    const left = all - used - n;
+                    const left = Math.round((all - used - n) * 10) / 10;
                     short = left < 0;
                     lead += short ? ", " + -left + " more than you have left" : ", leaving " + left;
                 }
@@ -3098,7 +3420,7 @@
             $("todayDate").textContent = say(todayKey(), { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + ".";
             try {
                 const saved = JSON.parse(localStorage.getItem(CACHE));
-                if (saved && saved.grid && saved.holidays) { show(saved); setSync("Refreshing"); }
+                if (saved && saved.grid && saved.holidays && Array.isArray(saved.leaveTypes)) { show(saved); setSync("Refreshing"); }
             } catch (e) { /* nothing cached */ }
             load();
         })();

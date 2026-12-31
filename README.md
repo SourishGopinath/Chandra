@@ -15,8 +15,8 @@ Everything runs privately inside **your own Google account** — no servers to h
 - **Smart Leave Logger & Email Parser** — Paste a leave email you sent your manager (e.g., *"Taking annual leave from 14 Jan to 16 Jan for a family function"*) and Chandra automatically extracts the leave type, date range, and reason, skips weekends and holidays, and previews your remaining balance before saving.
 - **Quick "Working from Home Today" Stamp** — Log today as WFH in a single click.
 - **Holiday Manager & Conflict Safety** — Add, move, remove, or undo holiday overrides from the web app. If a holiday changes on a day where you already logged leave or WFH, your logged entry is preserved and flagged in a `Holiday Conflicts` tab.
-- **Customizable Organization Leave Policy** — Click **Leave policy** directly inside the web app to declare and edit your company's annual quotas (and carry-forward days) for Annual Leave, Casual Leave, Sick Leave, WFH, Shutdown/Comp-Off, and a custom-named **Other Leave** (e.g., Wellness, Parental, or Bereavement). Changes sync straight to your `Dashboard` sheet.
-- **Interactive Balance Cards** — Hover over any bottom balance card (`WFH`, `Leave taken`, `Annual`, `Casual`, `Sick`, `Other`, `Shutdown`) to highlight matching days across the entire year.
+- **Fully Flexible Organization Leave Policy** — Click **Leave policy** directly inside the web app to customize names, colours, carry-forward days, and yearly quotas for your company's policy. Add as many custom leave types as you want (e.g., Annual Shutdown, Comp-Off, Bereavement, Parental, Marriage, Wellness, Study, Floating), or **delete any field that doesn't apply** to your organization. Changes sync straight to your `Dashboard` and `Calendar` sheets.
+- **Single-Row Dynamic Balance Cards** — Balance cards automatically resize to fit cleanly on a single desktop row without wrapping or causing scrolling as you add or remove leave types. Hover any card to highlight matching days across the entire year.
 - **Half-Day Support** — Supports half-day codes (`EL-0.5`, `CL-0.5`, `SL-0.5`, `WFH-0.5`) both in sheet formulas and on the calendar.
 - **Optional PDF & Gmail Automation** — Automatically import your company's Holiday List PDF and reconcile monthly Payslip PDFs via Google Drive folders or Gmail labels, showing a green/red verification dot beside each month's leave total.
 
@@ -75,7 +75,7 @@ Follow these steps to create your own private copy of Chandra:
    - **`Payslip Reconciliation`** — Optional monthly payslip check log.
 
 ### Step 5: Customize Your Leave Allowances & Holidays
-1. **Set your company's leave policy right in the web app (after Step 6):** click **Leave policy** in the top bar to declare your organization's yearly grants and carry-forward days for Annual (`EL`), Casual (`CL`), Sick (`SL`), WFH, a custom-named Other Leave (`OL`), and Shutdown Comp-Off (`CO`) — and edit them anytime later. *(Or edit the `Carry` and `Grant` columns directly in the `Dashboard` tab.)*
+1. **Set your company's leave policy right in the web app (after Step 6):** click **Leave policy** in the top bar to edit names, colours, carry-forward days, and yearly policy grants. You can **add unlimited custom leave types** (or pick from quick-add presets like Annual Shutdown, Comp-Off, Bereavement, Parental, Marriage, Wellness, or Study Leave) and **delete any field that doesn't apply** to your company. *(Everything stays synced with your `Dashboard` tab automatically.)*
 2. Add your company's holidays in either of two ways:
    - Directly in the **`Public Holidays`** tab (`Date` in `yyyy-mm-dd` format, `Holiday Name`, optional `Notes`), then run **`buildYearlyCalendar`** once in Apps Script; **or**
    - From the web app itself using the **Holidays → Add a holiday** dialog (Step 6).
@@ -103,8 +103,8 @@ Follow these steps to create your own private copy of Chandra:
 | **`EL`** | Annual / Earned leave | **Log leave** or Edit mode |
 | **`CL`** | Casual leave | **Log leave** or Edit mode |
 | **`SL`** | Sick leave | **Log leave** or Edit mode |
-| **`OL`** | Other leave *(customizable name in Leave policy)* | **Log leave** or Edit mode |
-| **`CO`** | Shutdown / Comp-off | **Log leave** or Edit mode (adjust earned days in **Leave policy** or via `-`/`+` on the Shutdown card when Edit is ON) |
+| **`CO`** | Comp-Off | **Log leave** or Edit mode *(edit or remove in **Leave policy**)* |
+| **Custom** | Any extra leave types you add (e.g., `SD` Annual Shutdown, `BL` Bereavement, `PL` Parental, `WL` Wellness) | Add, edit, or delete anytime in **Leave policy** |
 | **`H`** | Public holiday | **Holidays** dialog, `Public Holidays` tab, or Holiday PDF import |
 | **`Sa` / `Su`** | Weekend | Automatic |
 | **`<CODE>-0.5`** | Half day (e.g., `EL-0.5`) | Enter directly in the `Calendar` sheet tab |
